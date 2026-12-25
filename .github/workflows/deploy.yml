@@ -30,5 +30,6 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           keep_files: true
+          force_orphan: true
           user_name: pennytir
           user_email: pennytir@users.noreply.github.com
