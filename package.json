@@ -1,0 +1,15 @@
+{
+  "name": "skills",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A curated collection of skills and knowledge resources",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js"
+  },
+  "dependencies": {
+    "flexsearch": "^0.8.160",
+    "marked": "^15.0.7"
+  }
+}
