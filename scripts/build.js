@@ -118,6 +118,7 @@ function generateIndexPage(skills) {
     '<header>' +
     '<h1>Skills</h1>' +
     '<p class="lead">A curated collection of skills and knowledge resources</p>' +
+    '<nav><a href="/search.html" style="color: var(--accent);">Search skills</a></nav>' +
     '</header>' +
     
     '<section class="skills-grid">' +
@@ -130,6 +131,58 @@ function generateIndexPage(skills) {
     
     '<script>' +
     'window.skillsIndex = ' + JSON.stringify(generateIndexJson(skills)) + ';' +
+    '</script>' +
+    '</body>' +
+    '</html>';
+}
+
+// Generate search page HTML with flexsearch
+function generateSearchPage(skills) {
+  var skillsJson = JSON.stringify(skills);
+  
+  return '<!DOCTYPE html>' +
+    '<html lang="en">' +
+    '<head>' +
+    '<meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<title>Search Skills</title>' +
+    '<link rel="stylesheet" href="/styles.css">' +
+    '</head>' +
+    '<body>' +
+    '<header>' +
+    '<h1>Search Skills</h1>' +
+    '<p class="lead">Find skills by name, description, or tags</p>' +
+    '</header>' +
+    
+    '<div class="search-container">' +
+    '<input type="text" id="search-input" class="search-input" placeholder="Search skills...">' +
+    '<ul id="search-results" class="search-results"></ul>' +
+    '</div>' +
+    
+    '<script src="https://cdn.jsdelivr.net/npm/flexsearch@0.8.212/dist/flexsearch.min.js"></script>' +
+    '<script>' +
+    'const skills = ' + skillsJson + ';' +
+    'const index = FlexSearch.create({ tokenize: "forward", encode: "base64" });' +
+    'skills.forEach(function(skill, i) {' +
+    '  index.add(i, { title: skill.title, description: skill.description, tags: skill.tags.join(" "), category: skill.category, name: skill.name });' +
+    '});' +
+    'const searchInput = document.getElementById("search-input");' +
+    'const searchResults = document.getElementById("search-results");' +
+    'searchInput.addEventListener("input", function(e) {' +
+    '  const query = e.target.value.trim();' +
+    '  if (query.length < 2) { searchResults.innerHTML = ""; return; }' +
+    '  const results = index.search(query);' +
+    '  searchResults.innerHTML = "";' +
+    '  if (results.length === 0) { searchResults.innerHTML = "<li>No results found</li>"; return; }' +
+    '  results.slice(0, 10).forEach(function(resultId) {' +
+    '    const skill = skills[resultId];' +
+    '    if (skill) {' +
+    '      const li = document.createElement("li");' +
+    '      li.innerHTML = "<a href=\"/skills/" + skill.name + "\">" + skill.title + "</a>";' +
+    '      searchResults.appendChild(li);' +
+    '    }' +
+    '  });' +
+    '});' +
     '</script>' +
     '</body>' +
     '</html>';
@@ -168,6 +221,11 @@ function main() {
   var indexHtml = generateIndexPage(skills);
   fs.writeFileSync(path.join(OUTPUT_DIR, 'index.html'), indexHtml);
   console.log('Generated index.html');
+  
+  // Generate search page
+  var searchHtml = generateSearchPage(skills);
+  fs.writeFileSync(path.join(OUTPUT_DIR, 'search.html'), searchHtml);
+  console.log('Generated search.html');
   
   // Generate individual skill pages
   skills.forEach(function(skill) {
